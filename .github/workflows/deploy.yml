@@ -18,7 +18,10 @@ jobs:
           node-version: '20'
 
       - name: Install Vercel CLI
-        run: npm install -g vercel@latest
+        # Pinned deliberately. `@latest` means a CLI release can break this
+        # workflow with no change on our side — 59 to 68 across nine major
+        # versions between deploys is what broke it last time.
+        run: npm install -g vercel@59.3.0
 
       - name: Pull Vercel environment info
         run: vercel pull --yes --environment=production --token=${{ secrets.VERCEL_TOKEN }}

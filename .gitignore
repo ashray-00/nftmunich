@@ -55,3 +55,6 @@ scripts/
 *.orig
 *.sql
 tsconfig.tsbuildinfo
+
+# Vercel CLI local link (contains org/project ids)
+.vercel
