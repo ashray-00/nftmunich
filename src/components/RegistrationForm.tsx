@@ -4,13 +4,13 @@ import ReactMarkdown from "react-markdown";
 import formConfig from "../data/player_registration_form.json";
 import styles from "../styles/RegistrationForm.module.css";
 import remarkGfm from "remark-gfm";
-import CryptoJS from "crypto-js";
 
-const RegistrationForm = () => {
+const RegistrationForm = ({ token }: { token: string }) => {
     const [currentSectionIndex, setCurrentSectionIndex] = useState(0);
     type FormData = Record<number, string | string[]>; // Define a type for form data
     const [formData, setFormData] = useState<FormData>({});
     const [formSubmitted, setFormSubmitted] = useState(false); // Track if the form is submitted
+    const [submitError, setSubmitError] = useState("");
     const methods = useForm();
 
     const currentSection = formConfig[currentSectionIndex];
@@ -67,44 +67,30 @@ const RegistrationForm = () => {
         }
     };
 
-    const encryptData = (data: FormData) => {
-        const keyBase64 = process.env.NEXT_PUBLIC_ENCRYPTION_KEY || ""; // Use environment variable
-        const ivBase64 = process.env.NEXT_PUBLIC_ENCRYPTION_IV || ""; // Use environment variable
-
-        const key = CryptoJS.enc.Base64.parse(keyBase64); // Convert from Base64 to WordArray
-        const iv = CryptoJS.enc.Base64.parse(ivBase64); // Convert from Base64 to WordArray
-
-        const encrypted = CryptoJS.AES.encrypt(
-            JSON.stringify(data), // Convert data to string
-            key, // Pass the key as WordArray
-            {
-                iv: iv, // Pass the IV as WordArray
-                mode: CryptoJS.mode.CBC, // Use CBC mode
-                padding: CryptoJS.pad.Pkcs7, // Use PKCS7 padding
-            }
-        );
-
-        return encrypted.toString(); // Return the encrypted data as a string
-    };
-
-    const sendDataToServer = async (encryptedData: string) => {
-        const url = process.env.NEXT_PUBLIC_SERVER_URL || "";
+    // Posts plaintext to our own server-side route, which holds the encryption key.
+    const sendDataToServer = async (data: FormData) => {
+        setSubmitError("");
         try {
-            const response = await fetch(url, {
-                method: "POST", // Use POST for sending data
+            const response = await fetch("/api/form/submit", {
+                method: "POST",
                 headers: {
-                    "Content-Type": "application/json", // Specify JSON content type
+                    "Content-Type": "application/json",
                 },
-                body: JSON.stringify({ data: encryptedData }), // Send encrypted data in the request body
+                // Re-validated server-side; the page's own check is UX only.
+                body: JSON.stringify({ token, data }),
             });
 
             if (response.ok) {
                 setFormSubmitted(true); // Mark the form as submitted
-            } else {
-                console.error("Failed to send data:", response.statusText);
+                return;
             }
-        } catch (error) {
-            console.error("Error sending data:", error);
+            const body = await response.json().catch(() => ({}));
+            setSubmitError(
+                body.detail || body.message ||
+                "We could not submit your registration. Please check your details and try again."
+            );
+        } catch {
+            setSubmitError("A network error occurred. Please check your connection and try again.");
         }
     };
 
@@ -113,11 +99,7 @@ const RegistrationForm = () => {
         const finalData = { ...formData, ...data };
 
         if (currentSectionIndex === formConfig.length - 1) {
-            // Encrypt the data
-            const encryptedData = encryptData(finalData);
-
-            // Send the encrypted data to the server
-            await sendDataToServer(encryptedData);
+            await sendDataToServer(finalData);
         } else {
             handleNext(data);
         }
@@ -158,6 +140,11 @@ const RegistrationForm = () => {
         <FormProvider {...methods}>
             <form onSubmit={methods.handleSubmit(onSubmit)} className={styles["form-container"]}>
                 <h2 className={styles["section-title"]}>{currentSection.section}</h2>
+                {submitError && (
+                    <p className={styles["field-subtext"]} role="alert" style={{ color: "#b00020" }}>
+                        {submitError}
+                    </p>
+                )}
                 {currentSection.fields.map((field) => (
                     <div key={field.id} className={styles["form-field"]}>
                         {field.type === "info" ? (

@@ -40,7 +40,7 @@ const PrivacyPolicy = () => {
 
             <h3 className={styles.subtitle} style={{ fontSize: "1rem", marginTop: "16px" }}>c) Login (Magic Link Authentication)</h3>
             <p className={styles.text}>
-                If you log in as a player, we process your email address to verify your identity and send you a one-time login link. We store a temporary login token in our database (automatically deleted within 30 minutes) and a session token in your browser&apos;s local storage (expires after 30 days). No passwords are stored.
+                If you log in as a player, we process your email address to verify your identity and send you a one-time login link. We store a temporary login token in our database (automatically deleted within 30 minutes) and a session token in your browser&apos;s local storage (expires after 12 hours). No passwords are stored.
             </p>
 
             <h3 className={styles.subtitle} style={{ fontSize: "1rem", marginTop: "16px" }}>d) Analytics (with your consent)</h3>
@@ -54,7 +54,7 @@ const PrivacyPolicy = () => {
             <h2 className={styles.subtitle}>3. Cookies and Local Storage</h2>
             <ul className={styles.list}>
                 <li><strong>analytics_consent</strong> — stores your cookie preference (accepted / declined). Kept until you clear your browser storage.</li>
-                <li><strong>nft_session</strong> — a login session token, valid for 30 days. Deleted automatically on expiry or when you sign out.</li>
+                <li><strong>nft_session</strong> — a login session token, valid for 12 hours. Deleted automatically on expiry or when you sign out.</li>
                 <li><strong>redirectAfterLogin</strong> — temporarily stores the page you were on before logging in. Deleted immediately after login.</li>
                 <li><strong>Google Analytics cookies</strong> (_ga, _gid) — only set if you accept analytics. Used to distinguish visitors and measure traffic. See <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google&apos;s Privacy Policy</a>.</li>
             </ul>
@@ -91,7 +91,7 @@ const PrivacyPolicy = () => {
 
             <h2 className={styles.subtitle}>7. Data Retention</h2>
             <p className={styles.text}>
-                Registration data is retained for the duration of your active membership and deleted upon request. Login tokens are automatically deleted after 30 minutes. Session tokens expire after 30 days. Analytics data is retained according to your Google Analytics account settings (default: 14 months).
+                Registration data is retained for the duration of your active membership and deleted upon request. Login tokens are automatically deleted after 30 minutes. Session tokens expire after 12 hours. Analytics data is retained according to your Google Analytics account settings (default: 14 months).
             </p>
 
             <h2 className={styles.subtitle}>8. Changes to This Policy</h2>

@@ -39,7 +39,6 @@ interface DashboardCounts {
   total: number;
 }
 
-const OWNER_EMAIL = "evrcolgy@gmail.com";
 const DEFAULT_SETTINGS: ClubSettings = {
   clubName: "NFT Munich e.V.",
   address: "Titurelstrasse 8, 81925 Munich",
@@ -426,8 +425,9 @@ export default function AdminPage() {
   const [clubSaving, setClubSaving] = useState(false);
   const [clubError, setClubError] = useState("");
 
-  const isSuperAdmin = false;
-  const isAdmin = user?.email.toLowerCase() === OWNER_EMAIL;
+  // UX gate only; every /admin/* call is authorized server-side.
+  const isSuperAdmin = user?.role === "super_admin";
+  const isAdmin = isSuperAdmin || user?.role === "admin";
 
   const showToast = useCallback((message: string) => {
     const id = ++toastCounter.current;
@@ -501,8 +501,10 @@ export default function AdminPage() {
     if (isAdmin) {
       fetchPlayers();
       fetchClubDashboard();
+      // No-ops for a non-super admin; the Admins section is hidden for them.
+      fetchAdmins();
     }
-  }, [isAdmin, fetchPlayers, fetchClubDashboard]);
+  }, [isAdmin, fetchPlayers, fetchClubDashboard, fetchAdmins]);
 
   async function saveClubSettings() {
     setClubSaving(true);

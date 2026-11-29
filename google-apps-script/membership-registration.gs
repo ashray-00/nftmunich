@@ -155,6 +155,11 @@ function isApprovedPlayerEmail_(email) {
 }
 
 function checkApprovedPlayerEmail_(payload) {
+  // Unauthenticated roster-membership oracle in front of the core-access
+  // token, so throttle it: 20 per client, 300 globally, per the cache window.
+  if (!withinRateLimit_("coreaccess", payload.abuseKey, 20, 300)) {
+    return json_({ status: 429, approved: false, message: "Too many attempts. Please try again later." });
+  }
   const email = String(payload.email || "").trim().toLowerCase();
   if (!email || email.indexOf("@") < 1) return json_({ status: 400, approved: false });
   return json_({ status: 200, approved: isApprovedPlayerEmail_(email) });
@@ -319,13 +324,18 @@ function uploadMembershipFile_(payload) {
   if (existingFiles.hasNext()) {
     return json_({ status: 200, fileUrl: existingFiles.next().getUrl(), reused: true });
   }
-  // Keep only the newest upload for each field. Retries therefore cannot fill
-  // the applicant folder and block an otherwise valid submission.
+  // Supersede rather than destroy: rename old uploads instead of trashing
+  // them, so a repeat upload for the same (fullName, email) cannot wipe an
+  // applicant's originals.
   const previousFiles = folder.getFiles();
   const fieldMarker = "_" + payload.fieldType + "_";
+  const supersededStamp = Utilities.formatDate(new Date(), "Etc/UTC", "yyyyMMdd-HHmmss");
   while (previousFiles.hasNext()) {
     const previous = previousFiles.next();
-    if (previous.getName().indexOf(fieldMarker) !== -1) previous.setTrashed(true);
+    const previousName = previous.getName();
+    if (previousName.indexOf(fieldMarker) !== -1 && previousName.indexOf("SUPERSEDED-") !== 0) {
+      previous.setName("SUPERSEDED-" + supersededStamp + "_" + previousName);
+    }
   }
   const bytes = Utilities.base64Decode(payload.base64);
   const blob = Utilities.newBlob(bytes, payload.mimeType, safeFilename);

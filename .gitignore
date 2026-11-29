@@ -46,3 +46,12 @@ tmp/
 
 # Google Apps Script (contains sensitive spreadsheet/drive IDs — do not commit)
 scripts/
+
+# Secret-bearing variants and backups
+.env*
+!.env.example
+*.bak
+*.bak-*
+*.orig
+*.sql
+tsconfig.tsbuildinfo

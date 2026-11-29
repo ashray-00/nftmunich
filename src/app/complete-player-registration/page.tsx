@@ -9,6 +9,7 @@ import Head from "next/head";
 
 const CompletePlayerRegistrationPage = () => {
     const [isValidToken, setIsValidToken] = useState(false);
+    const [token, setToken] = useState("");
     const [loading, setLoading] = useState(true);
     const [hasConsented, setHasConsented] = useState(false);
     const [error, setError] = useState("");
@@ -18,6 +19,7 @@ const CompletePlayerRegistrationPage = () => {
         const validateToken = async () => {
             const urlParams = new URLSearchParams(window.location.search);
             const token = urlParams.get("token");
+            setToken(token || "");
 
             if (!token) {
                 setError("Invalid or missing token.");
@@ -95,7 +97,7 @@ const CompletePlayerRegistrationPage = () => {
                 {!hasConsented ? (
                     <ConsentSection onAgree={handleConsent} />
                 ) : (
-                    <RegistrationForm />
+                    <RegistrationForm token={token} />
                 )}
                 <div className={styles["form-navigation"]}>
                     <button onClick={handleBack} className={styles["back-button"]}>

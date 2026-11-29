@@ -10,13 +10,13 @@ interface User {
 interface AuthContextValue {
   user: User | null;
   loading: boolean;
-  signOut: () => void;
+  signOut: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextValue>({
   user: null,
   loading: true,
-  signOut: () => {},
+  signOut: async () => {},
 });
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
@@ -48,7 +48,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
-  const signOut = () => {
+  const signOut = async () => {
+    const token = localStorage.getItem("nft_session");
+    // Revoke server-side too; clearing local storage alone leaves the token
+    // valid for the rest of its lifetime.
+    if (token) {
+      try {
+        await fetch("/api/admin/logout", {
+          method: "POST",
+          headers: { authorization: `Bearer ${token}` },
+        });
+      } catch {
+        // Sign out locally regardless; the token still expires on its own.
+      }
+    }
     localStorage.removeItem("nft_session");
     setUser(null);
   };
