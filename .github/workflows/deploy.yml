@@ -19,7 +19,7 @@ jobs:
 
       - name: Install Vercel CLI
         # Pinned deliberately. `@latest` means a CLI release can break this
-        # workflow with no change on our side — 59 to 68 across nine major
+        # workflow with no change on our side: 59 to 68 across nine major
         # versions between deploys is what broke it last time.
         run: npm install -g vercel@59.3.0
 
